@@ -1,10 +1,8 @@
 import json
-import uuid
 from typing import cast
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
-from langchain_core.messages import convert_to_openai_messages
 
 from src.api.v1.auth import get_current_user
 from src.graph.assistant import Assistant
@@ -65,12 +63,9 @@ async def get_sesssion_messages(session_id: str, user: User = Depends(get_curren
         sanitized_session_id = sanitize_string(session_id)
         if not await database_service.can_user_acccess_session(user.id, sanitized_session_id):
             raise HTTPException(status_code=403, detail="You do not have permission to access this chat session.")
-        
-        lc_messages = await assistant.get_chat_history(session_id)
-        oai_messages = convert_to_openai_messages(
-                cast(list, lc_messages)
-            )
-        return ChatResponse.model_validate({"messages": oai_messages})
+
+        messages = database_service.get_messages(sanitized_session_id)
+        return ChatResponse.model_validate({"messages": messages})
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
         
