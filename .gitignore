@@ -26,6 +26,14 @@ src.egg-info/
 .vscode/
 pyrightconfig.json
 
+# Claude Code
+CLAUDE.md
+memory/
+memory.*
+memory/*
+!memory/.gitkeep
+memory/.DS_Store
+
 # Log files
 logs/
 *.orig
